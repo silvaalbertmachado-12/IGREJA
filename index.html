@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IGREJA MAÍRA - Controle de Dízimos e Ofertas</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+body {
+    background: #f4f4f4;
+    color: #222;
+}
+header {
+    background: #0d3b66;
+    color: #fff;
+    padding: 20px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+}
+.container {
+    width: 95%;
+    max-width: 1300px;
+    margin: 20px auto;
+}
+.card {
+    background: #fff;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+h2 {
+    margin-bottom: 15px;
+    color: #0d3b66;
+}
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 10px;
+}
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+button {
+    background: #0d3b66;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 5px;
+    font-weight: bold;
+}
+button:hover {
+    background: #145da0;
+}
+.menu {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.total-box {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+}
+.total {
+    background: #145da0;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+}
+.total h3 {
+    margin-bottom: 10px;
+}
+.relatorio-item {
+    border: 1px solid #ccc;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+.relatorio-item img {
+    width: 100%;
+    max-width: 250px;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+@media(max-width: 768px) {
+    .menu {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+<body>
+
+<header>IGREJA MAÍRA</header>
+
+<div class="container">
+
+<div class="menu">
+    <button onclick="abrirMembros()">Membros</button>
+    <button onclick="abrirLancamentos()">Dízimos e Ofertas</button>
+</div>
+
+<!-- ÁREA MEMBROS -->
+<div class="card" id="areaMembros" style="display:none;">
+    <h2>Cadastro de Membros</h2>
+    <input type="text" id="nome" placeholder="Nome do membro *">
+    <input type="text" id="endereco" placeholder="Endereço">
+    <input type="text" id="telefone" placeholder="Telefone">
+    <label>Data em que se tornou membro</label>
+    <input type="date" id="dataMembro">
+    <label>Valor do dízimo (opcional)</label>
+    <input type="number" id="valorDizimoMembro" step="0.01" placeholder="R$ 0,00">
+    <label>Data da entrega do dízimo</label>
+    <input type="date" id="dataEntrega">
+    <button id="btnCadastrar" onclick="cadastrarMembro()">Cadastrar Membro</button>
+    <button id="btnCancelarEdicao" onclick="cancelarEdicao()" style="display:none; background:#888;">Cancelar Edição</button>
+    
+    <hr style="margin:25px 0;">
+    
+    <h2>Gerenciar Membros</h2>
+    <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+        <button id="btnListaMembros" onclick="toggleListaMembros()">📋 Lista de Membros</button>
+        <button onclick="limparBuscaMembro()">Limpar Busca</button>
+    </div>
+    <input type="text" id="buscaMembro" placeholder="Digite o nome do membro para buscar" onkeyup="buscarMembro()">
+    <div id="resultadoMembro"></div>
+</div>
+
+<!-- ÁREA LANÇAMENTOS -->
+<div class="card" id="areaLancamentos" style="display:none;">
+    <h2>Lançamento Financeiro</h2>
+    <label>Tipo</label>
+    <select id="tipo">
+        <option value="Dízimo">Dízimo</option>
+        <option value="Oferta">Oferta</option>
+        <option value="Despesa">Despesa</option>
+    </select>
+
+    <label>Valor (R$)</label>
+    <input type="number" id="valor" step="0.01" placeholder="Ex: 150,00" required>
+    
+    <label>Data do lançamento</label>
+    <input type="date" id="data" required>
+    
+    <label>Descrição</label>
+    <input type="text" id="descricao" placeholder="Descrição (ex: Dízimo João, compra de som, etc)">
+    
+    <label>Imagem da nota (apenas para despesas)</label>
+    <input type="file" id="imagemDespesa" accept="image/*">
+    
+    <button id="btnAdicionar" onclick="adicionarLancamento()">Adicionar Lançamento</button>
+    <button id="btnCancelarEdicaoLanc" onclick="cancelarEdicaoLancamento()" style="display:none; background:#888;">Cancelar Edição</button>
+
+    <hr style="margin:25px 0;">
+
+    <h2>Buscar Relatório por Mês</h2>
+    <input type="month" id="buscaMes" onchange="buscarRelatorioMes()">
+    <div id="resultadoRelatorio"></div>
+
+    <div class="total-box">
+        <div class="total"><h3>Total Dízimos</h3><p id="totalDizimos">R$ 0,00</p></div>
+        <div class="total"><h3>Total Ofertas</h3><p id="totalOfertas">R$ 0,00</p></div>
+        <div class="total"><h3>Total Despesas</h3><p id="totalDespesas">R$ 0,00</p></div>
+        <div class="total"><h3>Saldo Final</h3><p id="totalGeral">R$ 0,00</p></div>
+    </div>
+    <br>
+    <button onclick="fecharMes()">Fechar Mês</button>
+    <button onclick="gerarRelatorioWhatsApp()">📄 Gerar Relatório Completo (HTML) - Enviar no WhatsApp</button>
+</div>
+
+</div>
+
+<script>
+// ==================== INDEXEDDB CONFIG ====================
+const DB_NAME = 'IgrejaMairaDB';
+const DB_VERSION = 2; // Aumentei a versão para forçar upgrade e recriar stores (opcional)
+let db = null;
+
+function abrirBanco() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+            db = request.result;
+            resolve(db);
+        };
+        request.onupgradeneeded = (e) => {
+            const bd = e.target.result;
+            if (!bd.objectStoreNames.contains('membros')) {
+                bd.createObjectStore('membros', { autoIncrement: true });
+            }
+            if (!bd.objectStoreNames.contains('lancamentos')) {
+                bd.createObjectStore('lancamentos', { autoIncrement: true });
+            }
+        };
+    });
+}
+
+// Funções genéricas CRUD com suporte a IDs (chaves)
+async function getTodosComId(storeName) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const store = tx.objectStore(storeName);
+        const items = [];
+        const request = store.openCursor();
+        request.onsuccess = (event) => {
+            const cursor = event.target.result;
+            if (cursor) {
+                const item = cursor.value;
+                item.id = cursor.key;  // Adiciona a chave ao objeto
+                items.push(item);
+                cursor.continue();
+            } else {
+                resolve(items);
+            }
+        };
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function salvarItem(storeName, item) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const request = store.add(item);
+        request.onsuccess = () => resolve(request.result); // retorna a chave gerada
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function atualizarItem(storeName, id, item) {
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const request = store.put(item, id);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function deletarItem(storeName, id) {
+    return new Promise((resolve, reject) => {
+        const key = Number(id);
+        if (isNaN(key)) {
+            reject(new Error(`Chave inválida: ${id}`));
+            return;
+        }
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        const request = store.delete(key);
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error);
+    });
+}
+
+// Compressão de imagem
+function comprimirImagem(file, maxWidth = 800, qualidade = 0.7) {
+    return new Promise((resolve) => {
+        if (!file) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                let width = img.width;
+                let height = img.height;
+                if (width > maxWidth) {
+                    height = (height * maxWidth) / width;
+                    width = maxWidth;
+                }
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+                canvas.toBlob((blob) => resolve(blob), 'image/jpeg', qualidade);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+// ==================== VARIÁVEIS GLOBAIS ====================
+let membros = [];
+let lancamentos = [];
+let editandoIndex = null;      // ID do membro em edição
+let editandoLancId = null;     // ID do lançamento em edição
+
+// Carregar dados (agora com IDs)
+async function carregarDados() {
+    if (!db) await abrirBanco();
+    membros = await getTodosComId('membros');
+    lancamentos = await getTodosComId('lancamentos');
+    atualizarTotais();
+}
+
+// ==================== TOGGLE DA LISTA DE MEMBROS ====================
+let listaVisivel = false;
+
+async function toggleListaMembros() {
+    if (!listaVisivel) {
+        await listarTodosMembros();
+        listaVisivel = true;
+    } else {
+        document.getElementById("resultadoMembro").innerHTML = "";
+        listaVisivel = false;
+    }
+}
+
+// ==================== FUNÇÕES DE MEMBROS ====================
+async function cadastrarMembro() {
+    let nome = document.getElementById("nome").value.trim();
+    if (nome === "") {
+        alert("Por favor, informe o nome do membro.");
+        return;
+    }
+    const membro = {
+        nome: nome,
+        endereco: document.getElementById("endereco").value,
+        telefone: document.getElementById("telefone").value,
+        dataMembro: document.getElementById("dataMembro").value,
+        valorDizimo: parseFloat(document.getElementById("valorDizimoMembro").value) || 0,
+        dataEntrega: document.getElementById("dataEntrega").value
+    };
+    
+    if (editandoIndex !== null) {
+        await atualizarItem('membros', editandoIndex, membro);
+        alert("Membro atualizado com sucesso!");
+        cancelarEdicao();
+    } else {
+        await salvarItem('membros', membro);
+        alert("Membro cadastrado com sucesso!");
+        limparCamposMembro();
+    }
+    await carregarDados();
+    if (listaVisivel) {
+        await listarTodosMembros();
+    } else {
+        const buscaInput = document.getElementById("buscaMembro").value;
+        if (buscaInput.trim() !== "") buscarMembro();
+    }
+}
+
+async function editarMembro(id) {
+    const membro = membros.find(m => m.id === id);
+    if (!membro) return;
+    document.getElementById("nome").value = membro.nome;
+    document.getElementById("endereco").value = membro.endereco || "";
+    document.getElementById("telefone").value = membro.telefone || "";
+    document.getElementById("dataMembro").value = membro.dataMembro || "";
+    document.getElementById("valorDizimoMembro").value = membro.valorDizimo || 0;
+    document.getElementById("dataEntrega").value = membro.dataEntrega || "";
+    
+    document.getElementById("btnCadastrar").textContent = "Atualizar Membro";
+    document.getElementById("btnCadastrar").style.background = "#145da0";
+    document.getElementById("btnCancelarEdicao").style.display = "inline-block";
+    editandoIndex = id;
+}
+
+function cancelarEdicao() {
+    limparCamposMembro();
+    document.getElementById("btnCadastrar").textContent = "Cadastrar Membro";
+    document.getElementById("btnCadastrar").style.background = "#0d3b66";
+    document.getElementById("btnCancelarEdicao").style.display = "none";
+    editandoIndex = null;
+}
+
+async function listarTodosMembros() {
+    await carregarDados();
+    const resultadoDiv = document.getElementById("resultadoMembro");
+    resultadoDiv.innerHTML = "";
+    document.getElementById("buscaMembro").value = "";
+    if (membros.length === 0) {
+        resultadoDiv.innerHTML = "<p>Nenhum membro cadastrado ainda.</p>";
+        return;
+    }
+    membros.forEach(membro => {
+        resultadoDiv.innerHTML += `
+        <div class="relatorio-item">
+            <p><b>Nome:</b> ${membro.nome}</p>
+            <p><b>Endereço:</b> ${membro.endereco || '-'}</p>
+            <p><b>Telefone:</b> ${membro.telefone || '-'}</p>
+            <p><b>Data Membro:</b> ${membro.dataMembro || '-'}</p>
+            <p><b>Valor Dízimo:</b> R$ ${membro.valorDizimo.toFixed(2)}</p>
+            <p><b>Data Entrega:</b> ${membro.dataEntrega || '-'}</p>
+            <button onclick="editarMembro(${membro.id})">✏️ Editar</button>
+            <button onclick="excluirMembro(${membro.id})">❌ Excluir</button>
+        </div>`;
+    });
+}
+
+async function buscarMembro() {
+    const busca = document.getElementById("buscaMembro").value.toLowerCase();
+    const resultadoDiv = document.getElementById("resultadoMembro");
+    resultadoDiv.innerHTML = "";
+    if (busca === "") return;
+    const filtrados = membros.filter(m => m.nome.toLowerCase().includes(busca));
+    if (filtrados.length === 0) {
+        resultadoDiv.innerHTML = "<p>Nenhum membro encontrado.</p>";
+        return;
+    }
+    filtrados.forEach(membro => {
+        resultadoDiv.innerHTML += `
+        <div class="relatorio-item">
+            <p><b>Nome:</b> ${membro.nome}</p>
+            <p><b>Endereço:</b> ${membro.endereco || '-'}</p>
+            <p><b>Telefone:</b> ${membro.telefone || '-'}</p>
+            <p><b>Data Membro:</b> ${membro.dataMembro || '-'}</p>
+            <p><b>Valor Dízimo:</b> R$ ${membro.valorDizimo.toFixed(2)}</p>
+            <p><b>Data Entrega:</b> ${membro.dataEntrega || '-'}</p>
+            <button onclick="editarMembro(${membro.id})">✏️ Editar</button>
+            <button onclick="excluirMembro(${membro.id})">❌ Excluir</button>
+        </div>`;
+    });
+}
+
+async function excluirMembro(id) {
+    if (confirm("Remover este membro permanentemente?")) {
+        await deletarItem('membros', id);
+        await carregarDados();
+        if (editandoIndex === id) cancelarEdicao();
+        if (listaVisivel) {
+            await listarTodosMembros();
+        } else {
+            const buscaInput = document.getElementById("buscaMembro").value;
+            if (buscaInput.trim() !== "") buscarMembro();
+        }
+    }
+}
+
+function limparBuscaMembro() {
+    document.getElementById("buscaMembro").value = "";
+    if (listaVisivel) {
+        listarTodosMembros();
+    } else {
+        document.getElementById("resultadoMembro").innerHTML = "";
+    }
+}
+
+function limparCamposMembro() {
+    document.getElementById("nome").value = "";
+    document.getElementById("endereco").value = "";
+    document.getElementById("telefone").value = "";
+    document.getElementById("dataMembro").value = "";
+    document.getElementById("valorDizimoMembro").value = "";
+    document.getElementById("dataEntrega").value = "";
+}
+
+// ==================== LANÇAMENTOS ====================
+async function adicionarLancamento() {
+    const tipo = document.getElementById("tipo").value;
+    const valorInput = document.getElementById("valor").value;
+    const data = document.getElementById("data").value;
+    const descricao = document.getElementById("descricao").value.trim();
+
+    if (valorInput === "" || isNaN(parseFloat(valorInput))) {
+        alert("Informe um valor numérico válido.");
+        return;
+    }
+    if (data === "") {
+        alert("Informe a data do lançamento.");
+        return;
+    }
+    const valor = parseFloat(valorInput);
+    if (valor <= 0 && tipo !== "Despesa") {
+        alert("Valor deve ser maior que zero.");
+        return;
+    }
+
+    const arquivo = document.getElementById("imagemDespesa").files[0];
+    let imagemBlob = null;
+    if (arquivo) {
+        if (arquivo.size > 5 * 1024 * 1024) {
+            alert("A imagem é muito grande (máx 5MB). Será comprimida.");
+        }
+        imagemBlob = await comprimirImagem(arquivo, 800, 0.7);
+    }
+
+    const novoLancamento = {
+        tipo: tipo,
+        valor: valor,
+        data: data,
+        descricao: descricao,
+        imagem: imagemBlob
+    };
+
+    try {
+        if (editandoLancId !== null) {
+            await atualizarItem('lancamentos', editandoLancId, novoLancamento);
+            alert("Lançamento atualizado com sucesso!");
+            cancelarEdicaoLancamento();
+        } else {
+            await salvarItem('lancamentos', novoLancamento);
+            alert("Lançamento adicionado com sucesso!");
+            limparCamposLancamento();
+        }
+        await carregarDados();
+        const mesSelecionado = document.getElementById("buscaMes").value;
+        if (mesSelecionado) await buscarRelatorioMes();
+        atualizarTotais();
+    } catch (err) {
+        alert("Erro ao salvar: " + err.message);
+    }
+}
+
+async function editarLancamento(id) {
+    const lanc = lancamentos.find(l => l.id === id);
+    if (!lanc) return;
+    document.getElementById("tipo").value = lanc.tipo;
+    document.getElementById("valor").value = lanc.valor;
+    document.getElementById("data").value = lanc.data;
+    document.getElementById("descricao").value = lanc.descricao || "";
+    document.getElementById("imagemDespesa").value = "";
+    
+    document.getElementById("btnAdicionar").textContent = "Atualizar Lançamento";
+    document.getElementById("btnAdicionar").style.background = "#145da0";
+    document.getElementById("btnCancelarEdicaoLanc").style.display = "inline-block";
+    editandoLancId = id;
+}
+
+function cancelarEdicaoLancamento() {
+    limparCamposLancamento();
+    document.getElementById("btnAdicionar").textContent = "Adicionar Lançamento";
+    document.getElementById("btnAdicionar").style.background = "#0d3b66";
+    document.getElementById("btnCancelarEdicaoLanc").style.display = "none";
+    editandoLancId = null;
+}
+
+// EXCLUSÃO CORRIGIDA (agora com id numérico)
+async function excluirLancamento(id) {
+    if (!confirm("Tem certeza que deseja excluir este lançamento?")) return;
+    
+    try {
+        // id já é numérico (vindo do objeto com campo id)
+        await deletarItem('lancamentos', id);
+        await carregarDados(); // recarrega a lista global
+        if (editandoLancId === id) cancelarEdicaoLancamento();
+        
+        const mesSelecionado = document.getElementById("buscaMes").value;
+        if (mesSelecionado) {
+            await buscarRelatorioMes(); // recria o relatório do mês
+        } else {
+            document.getElementById("resultadoRelatorio").innerHTML = "";
+        }
+        atualizarTotais();
+        alert("Lançamento excluído com sucesso!");
+    } catch (error) {
+        console.error("Erro detalhado:", error);
+        alert("Erro ao excluir: " + error.message);
+    }
+}
+
+async function buscarRelatorioMes() {
+    const mesSelecionado = document.getElementById("buscaMes").value;
+    const resultadoDiv = document.getElementById("resultadoRelatorio");
+    resultadoDiv.innerHTML = "";
+    if (!mesSelecionado) {
+        resultadoDiv.innerHTML = "<p>Selecione um mês para ver o relatório.</p>";
+        return;
+    }
+
+    let totalDizimos = 0, totalOfertas = 0, totalDespesas = 0;
+    const filtrados = lancamentos.filter(item => item.data && item.data.startsWith(mesSelecionado));
+
+    if (filtrados.length === 0) {
+        resultadoDiv.innerHTML = "<p>Nenhum lançamento encontrado para este mês.</p>";
+        return;
+    }
+
+    for (const item of filtrados) {
+        if (item.tipo === "Dízimo") totalDizimos += item.valor;
+        else if (item.tipo === "Oferta") totalOfertas += item.valor;
+        else if (item.tipo === "Despesa") totalDespesas += item.valor;
+
+        let imagemHtml = "";
+        if (item.imagem) {
+            const url = URL.createObjectURL(item.imagem);
+            imagemHtml = `<img src="${url}" alt="Comprovante">`;
+        }
+        resultadoDiv.innerHTML += `
+        <div class="relatorio-item">
+            <p><b>Tipo:</b> ${item.tipo}</p>
+            <p><b>Valor:</b> R$ ${item.valor.toFixed(2)}</p>
+            <p><b>Data:</b> ${item.data}</p>
+            <p><b>Descrição:</b> ${item.descricao || '-'}</p>
+            ${imagemHtml}
+            <br><br>
+            <button onclick="editarLancamento(${item.id})">✏️ Editar</button>
+            <button onclick="excluirLancamento(${item.id})">❌ Excluir</button>
+        </div>`;
+    }
+
+    const saldo = (totalDizimos + totalOfertas) - totalDespesas;
+    resultadoDiv.innerHTML += `
+    <div class="total" style="background:#0d3b66; margin-top:15px;">
+        <h3>Resumo do mês ${mesSelecionado}</h3>
+        <p>Total Dízimos: R$ ${totalDizimos.toFixed(2)}</p>
+        <p>Total Ofertas: R$ ${totalOfertas.toFixed(2)}</p>
+        <p>Total Despesas: R$ ${totalDespesas.toFixed(2)}</p>
+        <h2>Saldo Final: R$ ${saldo.toFixed(2)}</h2>
+    </div>`;
+}
+
+function atualizarTotais() {
+    let totalDizimos = 0, totalOfertas = 0, totalDespesas = 0;
+    lancamentos.forEach(item => {
+        if (item.tipo === "Dízimo") totalDizimos += item.valor;
+        else if (item.tipo === "Oferta") totalOfertas += item.valor;
+        else if (item.tipo === "Despesa") totalDespesas += item.valor;
+    });
+    const saldoFinal = (totalDizimos + totalOfertas) - totalDespesas;
+    document.getElementById("totalDizimos").innerHTML = "R$ " + totalDizimos.toFixed(2);
+    document.getElementById("totalOfertas").innerHTML = "R$ " + totalOfertas.toFixed(2);
+    document.getElementById("totalDespesas").innerHTML = "R$ " + totalDespesas.toFixed(2);
+    document.getElementById("totalGeral").innerHTML = "R$ " + saldoFinal.toFixed(2);
+}
+
+function limparCamposLancamento() {
+    document.getElementById("valor").value = "";
+    document.getElementById("data").value = "";
+    document.getElementById("descricao").value = "";
+    document.getElementById("imagemDespesa").value = "";
+}
+
+function fecharMes() {
+    const saldo = document.getElementById("totalGeral").innerText;
+    alert(`Fechamento de mês realizado (simulado).\nSaldo atual: ${saldo}\n\n(Os dados permanecem no sistema. Para um fechamento real, você pode exportar o relatório.)`);
+}
+
+// ==================== RELATÓRIO HTML COMPLETO ====================
+async function gerarRelatorioWhatsApp() {
+    const mesSelecionado = document.getElementById("buscaMes").value;
+    let lancamentosFiltrados = [];
+    let totalDizimos = 0, totalOfertas = 0, totalDespesas = 0;
+    
+    if (mesSelecionado) {
+        lancamentosFiltrados = lancamentos.filter(item => item.data && item.data.startsWith(mesSelecionado));
+        if (lancamentosFiltrados.length === 0) {
+            alert(`Nenhum lançamento encontrado para o mês ${mesSelecionado}.`);
+            return;
+        }
+    } else {
+        lancamentosFiltrados = [...lancamentos];
+        if (lancamentosFiltrados.length === 0) {
+            alert("Nenhum lançamento cadastrado.");
+            return;
+        }
+    }
+
+    lancamentosFiltrados.forEach(item => {
+        if (item.tipo === "Dízimo") totalDizimos += item.valor;
+        else if (item.tipo === "Oferta") totalOfertas += item.valor;
+        else if (item.tipo === "Despesa") totalDespesas += item.valor;
+    });
+
+    const saldoFinal = (totalDizimos + totalOfertas) - totalDespesas;
+    const titulo = mesSelecionado ? `Relatório Financeiro - ${mesSelecionado}` : "Relatório Financeiro Geral";
+
+    let htmlContent = `<!DOCTYPE html>
+    <html>
+    <head><meta charset="UTF-8"><title>${titulo} - IGREJA MAÍRA</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
+        h1 { color: #0d3b66; }
+        .card { background: white; border: 1px solid #ccc; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .total { background: #0d3b66; color: white; padding: 15px; border-radius: 8px; margin-top: 20px; text-align: center; }
+        img { max-width: 300px; border-radius: 8px; margin-top: 10px; }
+        hr { margin: 20px 0; }
+    </style>
+    </head>
+    <body>
+    <h1>IGREJA MAÍRA</h1>
+    <h2>${titulo}</h2>
+    <p>Gerado em: ${new Date().toLocaleString()}</p>
+    <hr>
+    <h3>📥 Entradas (Dízimos + Ofertas)</h3>`;
+
+    const entradas = lancamentosFiltrados.filter(i => i.tipo === "Dízimo" || i.tipo === "Oferta");
+    if (entradas.length === 0) htmlContent += "<p>Nenhuma entrada registrada.</p>";
+    for (const item of entradas) {
+        htmlContent += `<div class="card">
+            <p><b>Tipo:</b> ${item.tipo}</p>
+            <p><b>Valor:</b> R$ ${item.valor.toFixed(2)}</p>
+            <p><b>Data:</b> ${item.data}</p>
+            <p><b>Descrição:</b> ${item.descricao || '-'}</p>
+        </div>`;
+    }
+
+    htmlContent += `<h3>📤 Saídas (Despesas) com Comprovantes</h3>`;
+    const despesas = lancamentosFiltrados.filter(i => i.tipo === "Despesa");
+    if (despesas.length === 0) htmlContent += "<p>Nenhuma despesa registrada.</p>";
+    for (const item of despesas) {
+        let imgBase64 = "";
+        if (item.imagem) {
+            const buffer = await item.imagem.arrayBuffer();
+            const base64 = btoa(String.fromCharCode(...new Uint8Array(buffer)));
+            imgBase64 = `<img src="data:image/jpeg;base64,${base64}" alt="Nota fiscal">`;
+        }
+        htmlContent += `<div class="card">
+            <p><b>Valor:</b> R$ ${item.valor.toFixed(2)}</p>
+            <p><b>Data:</b> ${item.data}</p>
+            <p><b>Descrição:</b> ${item.descricao || '-'}</p>
+            ${imgBase64}
+        </div>`;
+    }
+
+    htmlContent += `<div class="total">
+        <h3>📊 Resumo Financeiro</h3>
+        <p>Total Dízimos: R$ ${totalDizimos.toFixed(2)}</p>
+        <p>Total Ofertas: R$ ${totalOfertas.toFixed(2)}</p>
+        <p>Total Despesas: R$ ${totalDespesas.toFixed(2)}</p>
+        <h2>💰 Saldo Final: R$ ${saldoFinal.toFixed(2)}</h2>
+    </div>
+    </body>
+    </html>`;
+
+    const blob = new Blob([htmlContent], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `relatorio_igreja_maira_${mesSelecionado || 'geral'}.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    alert("✅ Relatório gerado! Baixe o arquivo e envie pelo WhatsApp como documento.");
+}
+
+// ==================== ABRIR SEÇÕES ====================
+async function abrirMembros() {
+    document.getElementById("areaMembros").style.display = "block";
+    document.getElementById("areaLancamentos").style.display = "none";
+    await carregarDados();
+    cancelarEdicao();
+    listaVisivel = false;
+    document.getElementById("resultadoMembro").innerHTML = "";
+    document.getElementById("buscaMembro").value = "";
+}
+
+async function abrirLancamentos() {
+    document.getElementById("areaLancamentos").style.display = "block";
+    document.getElementById("areaMembros").style.display = "none";
+    await carregarDados();
+    atualizarTotais();
+    document.getElementById("resultadoRelatorio").innerHTML = "";
+    document.getElementById("buscaMes").value = "";
+    cancelarEdicaoLancamento();
+}
+
+// Inicialização
+abrirBanco().then(async () => {
+    await carregarDados();
+    document.getElementById("areaMembros").style.display = "none";
+    document.getElementById("areaLancamentos").style.display = "none";
+}).catch(err => console.error("Erro ao abrir IndexedDB:", err));
+</script>
+</body>
+</html>
